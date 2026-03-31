@@ -1,0 +1,387 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .logo { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2rem; }
+
+  .hero-title { font-size: 28px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+  .hero-sub { font-size: 15px; color: var(--color-text-secondary); margin-bottom: 2.5rem; }
+
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+
+  .section-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 1rem; height: 36px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 14px; cursor: pointer; background: transparent; color: var(--color-text-primary); transition: background 0.15s; }
+  .btn:hover { background: var(--color-background-secondary); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+  .btn-primary:hover { opacity: 0.85; background: var(--color-text-primary); }
+  .btn-full { width: 100%; }
+
+  input, select, textarea { display: block; width: 100%; height: 36px; padding: 0 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 14px; background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-sans); }
+  textarea { height: auto; padding: 8px 10px; resize: none; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--color-border-primary); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { margin-bottom: 10px; }
+  .form-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+
+  .room-code-display { display: flex; align-items: center; gap: 10px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 14px; margin-bottom: 1rem; }
+  .room-code { font-size: 22px; font-weight: 500; letter-spacing: 0.12em; font-family: var(--font-mono); flex: 1; }
+  .copy-btn { font-size: 12px; }
+
+  .leaderboard { margin-bottom: 1.5rem; }
+  .lb-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--border-radius-md); margin-bottom: 6px; background: var(--color-background-secondary); }
+  .lb-row.me { border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); }
+  .lb-rank { font-size: 13px; color: var(--color-text-secondary); width: 20px; text-align: center; }
+  .lb-rank.first { font-size: 16px; }
+  .lb-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; background: #EEEDFE; color: #3C3489; }
+  .lb-avatar.alt { background: #E1F5EE; color: #085041; }
+  .lb-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .lb-today { font-size: 12px; color: var(--color-text-secondary); margin-right: 4px; }
+  .lb-hours { font-size: 16px; font-weight: 500; }
+  .lb-total { font-size: 12px; color: var(--color-text-secondary); }
+
+  .bar-wrap { flex: 1; height: 6px; background: var(--color-background-primary); border-radius: 3px; overflow: hidden; }
+  .bar { height: 100%; border-radius: 3px; background: #7F77DD; transition: width 0.4s; }
+  .bar.alt { background: #1D9E75; }
+
+  .sessions-list { margin-top: 0.5rem; }
+  .session-item { padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .session-item:last-child { border-bottom: none; }
+  .session-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .session-time { font-size: 13px; font-family: var(--font-mono); color: var(--color-text-secondary); }
+  .session-dur { font-size: 13px; font-weight: 500; }
+  .session-subject { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: #EEEDFE; color: #3C3489; }
+  .session-author { font-size: 11px; color: var(--color-text-secondary); }
+  .session-note { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; }
+  .tab { padding: 6px 14px; border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; color: var(--color-text-secondary); border: none; background: none; }
+  .tab.active { background: var(--color-background-secondary); color: var(--color-text-primary); font-weight: 500; }
+
+  .empty { text-align: center; padding: 2rem 0; color: var(--color-text-secondary); font-size: 14px; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--color-text-primary); color: var(--color-background-primary); padding: 8px 18px; border-radius: var(--border-radius-md); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999; }
+  .toast.show { opacity: 1; }
+
+  .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+  .room-name-display { flex: 1; font-size: 18px; font-weight: 500; }
+  .room-code-pill { font-size: 11px; font-family: var(--font-mono); background: var(--color-background-secondary); padding: 3px 8px; border-radius: 20px; color: var(--color-text-secondary); cursor: pointer; }
+
+  .streak { font-size: 12px; color: var(--color-text-secondary); }
+  .streak span { font-weight: 500; color: var(--color-text-primary); }
+
+  .divider { height: 0.5px; background: var(--color-border-tertiary); margin: 1.25rem 0; }
+
+  .name-badge { display: flex; align-items: center; gap: 8px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 12px; margin-bottom: 1rem; }
+  .nb-dot { width: 8px; height: 8px; border-radius: 50%; background: #7F77DD; }
+  .nb-text { font-size: 13px; color: var(--color-text-secondary); }
+  .nb-name { font-weight: 500; color: var(--color-text-primary); }
+</style>
+
+<div class="app">
+  <!-- Home Screen -->
+  <div class="screen active" id="screen-home">
+    <div class="logo">StudyRooms</div>
+    <div class="hero-title">Study together,<br>compete harder.</div>
+    <div class="hero-sub">Track study hours with friends in real time.</div>
+
+    <div class="card">
+      <div class="section-label">Create a room</div>
+      <div class="form-group">
+        <div class="form-label">Room name</div>
+        <input type="text" id="new-room-name" placeholder="e.g. Finals grind 2026" maxlength="40" />
+      </div>
+      <div class="form-group">
+        <div class="form-label">Your name</div>
+        <input type="text" id="create-user-name" placeholder="Your nickname" maxlength="20" />
+      </div>
+      <button class="btn btn-primary btn-full" onclick="createRoom()">Create room</button>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Join a room</div>
+      <div class="form-group">
+        <div class="form-label">Room code</div>
+        <input type="text" id="join-code" placeholder="6-letter code" maxlength="6" style="text-transform:uppercase;font-family:var(--font-mono);letter-spacing:0.1em;" />
+      </div>
+      <div class="form-group">
+        <div class="form-label">Your name</div>
+        <input type="text" id="join-user-name" placeholder="Your nickname" maxlength="20" />
+      </div>
+      <button class="btn btn-full" onclick="joinRoom()">Join room</button>
+    </div>
+  </div>
+
+  <!-- Room Screen -->
+  <div class="screen" id="screen-room">
+    <div class="top-bar">
+      <div class="room-name-display" id="display-room-name">—</div>
+      <div class="room-code-pill" id="display-room-code" onclick="copyCode()">• • •</div>
+      <button class="btn" style="font-size:12px;padding:0 10px;" onclick="leaveRoom()">Leave</button>
+    </div>
+
+    <div class="name-badge">
+      <div class="nb-dot"></div>
+      <div class="nb-text">You're in as <span class="nb-name" id="display-my-name">—</span></div>
+    </div>
+
+    <div class="leaderboard" id="leaderboard-container"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('log', this)">Log session</button>
+      <button class="tab" onclick="switchTab('history', this)">All sessions</button>
+    </div>
+
+    <div id="tab-log">
+      <div class="card">
+        <div class="section-label">Add study session</div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">Start time</div>
+            <input type="time" id="s-start" />
+          </div>
+          <div>
+            <div class="form-label">End time</div>
+            <input type="time" id="s-end" />
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Subject</div>
+          <input type="text" id="s-subject" placeholder="e.g. Physics, IELTS, Coding..." maxlength="40" />
+        </div>
+        <div class="form-group">
+          <div class="form-label">Note (visible to everyone)</div>
+          <textarea id="s-note" rows="2" placeholder="What did you cover?"></textarea>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="logSession()">Add session</button>
+      </div>
+    </div>
+
+    <div id="tab-history" style="display:none;">
+      <div class="sessions-list" id="sessions-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = code => `studyroom_${code}`;
+let state = { roomCode: null, myName: null, refreshInterval: null };
+
+function rand6() {
+  return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+async function loadRoom(code) {
+  try {
+    const r = await window.storage.get(KEY(code));
+    return r ? JSON.parse(r.value) : null;
+  } catch { return null; }
+}
+
+async function saveRoom(code, data) {
+  await window.storage.set(KEY(code), JSON.stringify(data));
+}
+
+async function createRoom() {
+  const roomName = document.getElementById('new-room-name').value.trim();
+  const userName = document.getElementById('create-user-name').value.trim();
+  if (!roomName) { showToast('Enter a room name'); return; }
+  if (!userName) { showToast('Enter your name'); return; }
+  const code = rand6();
+  const room = { name: roomName, code, members: [{ name: userName, color: 'purple' }], sessions: [] };
+  await saveRoom(code, room);
+  enterRoom(code, userName);
+}
+
+async function joinRoom() {
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  const userName = document.getElementById('join-user-name').value.trim();
+  if (code.length !== 6) { showToast('Enter a 6-letter code'); return; }
+  if (!userName) { showToast('Enter your name'); return; }
+  const room = await loadRoom(code);
+  if (!room) { showToast('Room not found'); return; }
+  if (!room.members.find(m => m.name === userName)) {
+    const colors = ['purple','teal','coral','pink','blue','amber'];
+    const usedColors = room.members.map(m => m.color);
+    const availColor = colors.find(c => !usedColors.includes(c)) || 'gray';
+    room.members.push({ name: userName, color: availColor });
+    await saveRoom(code, room);
+  }
+  enterRoom(code, userName);
+}
+
+function enterRoom(code, userName) {
+  state.roomCode = code;
+  state.myName = userName;
+  showScreen('room');
+  refreshRoom();
+  if (state.refreshInterval) clearInterval(state.refreshInterval);
+  state.refreshInterval = setInterval(refreshRoom, 4000);
+  // Set default times
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('s-end').value = `${hh}:${mm}`;
+  const startH = now.getHours() - 1;
+  document.getElementById('s-start').value = `${String(Math.max(0,startH)).padStart(2,'0')}:${mm}`;
+}
+
+async function refreshRoom() {
+  const room = await loadRoom(state.roomCode);
+  if (!room) return;
+  document.getElementById('display-room-name').textContent = room.name;
+  document.getElementById('display-room-code').textContent = room.code;
+  document.getElementById('display-my-name').textContent = state.myName;
+  renderLeaderboard(room);
+  renderSessions(room);
+}
+
+function getHoursForToday(sessions, name) {
+  const today = new Date().toDateString();
+  return sessions.filter(s => s.member === name && new Date(s.ts).toDateString() === today)
+    .reduce((sum, s) => sum + s.duration, 0);
+}
+
+function getTotalHours(sessions, name) {
+  return sessions.filter(s => s.member === name).reduce((sum, s) => sum + s.duration, 0);
+}
+
+function fmtH(h) {
+  const hrs = Math.floor(h);
+  const mins = Math.round((h - hrs) * 60);
+  if (hrs === 0) return `${mins}m`;
+  if (mins === 0) return `${hrs}h`;
+  return `${hrs}h ${mins}m`;
+}
+
+const colorMap = {
+  purple: ['#EEEDFE','#3C3489'], teal: ['#E1F5EE','#085041'],
+  coral: ['#FAECE7','#712B13'], pink: ['#FBEAF0','#72243E'],
+  blue: ['#E6F1FB','#0C447C'], amber: ['#FAEEDA','#633806'],
+  gray: ['#F1EFE8','#444441']
+};
+
+function renderLeaderboard(room) {
+  const scores = room.members.map(m => ({
+    name: m.name, color: m.color || 'purple',
+    today: getHoursForToday(room.sessions, m.name),
+    total: getTotalHours(room.sessions, m.name)
+  })).sort((a,b) => b.today - a.today);
+
+  const maxToday = Math.max(...scores.map(s => s.today), 0.01);
+  const icons = ['🥇','🥈','🥉'];
+
+  const html = scores.map((s, i) => {
+    const isMe = s.name === state.myName;
+    const [bg, fg] = colorMap[s.color] || colorMap.purple;
+    const barPct = Math.round((s.today / maxToday) * 100);
+    const initials = s.name.substring(0,2).toUpperCase();
+    return `<div class="lb-row${isMe ? ' me' : ''}">
+      <div class="lb-rank${i===0?' first':''}">${icons[i] || (i+1)}</div>
+      <div class="lb-avatar" style="background:${bg};color:${fg}">${initials}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <div class="lb-name">${s.name}${isMe ? ' <span style="font-size:11px;color:var(--color-text-secondary);font-weight:400;">(you)</span>' : ''}</div>
+          <div class="lb-today">today</div>
+          <div class="lb-hours">${fmtH(s.today)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="bar-wrap"><div class="bar${s.color==='teal'?' alt':''}" style="width:${barPct}%"></div></div>
+          <div class="lb-total">${fmtH(s.total)} total</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('leaderboard-container').innerHTML = html || '<div class="empty">No members yet.</div>';
+}
+
+function renderSessions(room) {
+  const list = document.getElementById('sessions-list');
+  if (!list) return;
+  const sorted = [...room.sessions].sort((a,b) => b.ts - a.ts);
+  if (sorted.length === 0) { list.innerHTML = '<div class="empty">No sessions logged yet.</div>'; return; }
+
+  list.innerHTML = sorted.map(s => {
+    const d = new Date(s.ts);
+    const dateStr = d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+    const isMe = s.member === state.myName;
+    return `<div class="session-item">
+      <div class="session-header">
+        <span class="session-time">${s.startTime} – ${s.endTime}</span>
+        <span class="session-dur">${fmtH(s.duration)}</span>
+        ${s.subject ? `<span class="session-subject">${s.subject}</span>` : ''}
+        <span style="flex:1"></span>
+        <span class="session-author">${s.member}${isMe ? ' ✦' : ''} · ${dateStr}</span>
+      </div>
+      ${s.note ? `<div class="session-note">${s.note}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function logSession() {
+  const start = document.getElementById('s-start').value;
+  const end = document.getElementById('s-end').value;
+  const subject = document.getElementById('s-subject').value.trim();
+  const note = document.getElementById('s-note').value.trim();
+  if (!start || !end) { showToast('Set start and end times'); return; }
+  const [sh,sm] = start.split(':').map(Number);
+  const [eh,em] = end.split(':').map(Number);
+  let dur = (eh*60+em - sh*60-sm) / 60;
+  if (dur <= 0) dur += 24;
+  if (dur > 18) { showToast('Session seems too long'); return; }
+  const room = await loadRoom(state.roomCode);
+  if (!room) return;
+  room.sessions.push({ member: state.myName, startTime: start, endTime: end, duration: Math.round(dur*100)/100, subject, note, ts: Date.now() });
+  await saveRoom(state.roomCode, room);
+  document.getElementById('s-subject').value = '';
+  document.getElementById('s-note').value = '';
+  showToast(`Added ${fmtH(dur)} ✓`);
+  refreshRoom();
+}
+
+function copyCode() {
+  const code = state.roomCode;
+  if (navigator.clipboard) navigator.clipboard.writeText(code);
+  showToast(`Code copied: ${code}`);
+}
+
+function leaveRoom() {
+  if (state.refreshInterval) clearInterval(state.refreshInterval);
+  state = { roomCode: null, myName: null, refreshInterval: null };
+  showScreen('home');
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-log').style.display = tab === 'log' ? '' : 'none';
+  document.getElementById('tab-history').style.display = tab === 'history' ? '' : 'none';
+  if (tab === 'history') refreshRoom();
+}
+
+document.getElementById('join-code').addEventListener('input', function() {
+  this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+});
+</script>
